@@ -14,13 +14,13 @@ def smd_files(data_dir="data/TSB-AD-M"):
     return sorted(Path(data_dir).glob("*_SMD_*.csv"))
 
 
-def load_series(path):
+def load_series(path, fit_len=None):
     path = Path(path)
     train_len = int(path.name.split("_tr_")[1].split("_")[0])
     df = pd.read_csv(path).dropna()
     raw = df.iloc[:, :-1].values.astype(float)
     label = df["Label"].astype(int).values
-    data = StandardScaler().fit(raw[:train_len]).transform(raw)
+    data = StandardScaler().fit(raw[:fit_len or train_len]).transform(raw)
     return raw, data, label, train_len
 
 

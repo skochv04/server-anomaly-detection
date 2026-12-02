@@ -112,6 +112,15 @@ Tested on Windows 11 with Python 3.12. The virtual environment and the data are 
 
    `run_tirex.py` runs TiRex-2 on all servers, or on one server with `--index`. `--max-windows` makes a short speed test without saving. For every point and metric it saves the squared error of the median forecast to `scores/tirex2/`, so the way metrics are combined can be changed later without running the model again. On Windows without a C++ compiler, tirex-2 fails in `torch.compile`, so the script sets `TORCHDYNAMO_DISABLE=1`.
 
+5. Cold start:
+
+   ```
+   .venv\Scripts\python run_coldstart.py --methods LSTM Var TiRex-2
+   .venv\Scripts\python run_coldstart.py --methods GRU Toto
+   ```
+
+   LSTM and GRU are trained again on the first 250 / 500 / 1,000 / 2,000 minutes of each server and on its full training part, three seeds each, and tested on the same test part. A history is skipped on servers whose training part is shorter. The scaling statistics also come from these first minutes only, for every method. TiRex-2 and Toto are not run again: their saved per-metric errors are rescaled to the new statistics, which is exact for models that normalise their input themselves. In TSB-AD, the last 20% of the history is held out for early stopping, and with 250 or 500 minutes this part is too short for a single 100-minute window. Here the held-out windows may therefore take their context from the minutes before, while the minutes they predict stay in the last 20%. The results go to `results/coldstart/`, one file per method. If the script stops, run it again and it continues where it left off.
+
 ## Running on Ares (PLGrid)
 
 TiRex-2 needs about one GPU hour per server, so the full run goes to Ares. Use your own GPU grant, written as `<grant>-gpu`.
@@ -206,6 +215,7 @@ server-anomaly-detection/
 ├── requirements.txt
 ├── common.py           # data loading, scaling and evaluation shared by all scripts
 ├── run_local.py        # simple baselines, LSTM and GRU on all servers
+├── run_coldstart.py    # cold start: LSTM/GRU on less history vs. methods without training
 ├── gru_ad.py           # GRU forecaster (TSB-AD LSTM with GRU layers)
 ├── run_tirex.py        # TiRex-2 on all servers
 ├── run_toto.py         # Toto 2.0 on all servers
