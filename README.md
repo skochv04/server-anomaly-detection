@@ -119,7 +119,7 @@ Tested on Windows 11 with Python 3.12. The virtual environment and the data are 
    .venv\Scripts\python run_coldstart.py --methods GRU Toto
    ```
 
-   LSTM and GRU are trained again on the first 250 / 500 / 1,000 / 2,000 minutes of each server and on its full training part, three seeds each, and tested on the same test part. A history is skipped on servers whose training part is shorter. The scaling statistics also come from these first minutes only, for every method. TiRex-2 and Toto are not run again: their saved per-metric errors are rescaled to the new statistics, which is exact for models that normalise their input themselves. In TSB-AD, the last 20% of the history is held out for early stopping, and with 250 or 500 minutes this part is too short for a single 100-minute window. Here the held-out windows may therefore take their context from the minutes before, while the minutes they predict stay in the last 20%. The results go to `results/coldstart/`, one file per method. If the script stops, run it again and it continues where it left off.
+   LSTM and GRU are trained again on the first 250 / 500 / 1,000 / 2,000 minutes of each server and on its full training part, three seeds each, and tested on the same test part. A history is skipped on servers whose training part is shorter. By default the scaling statistics come from the full training part for every method, so only the data LSTM and GRU learn from gets shorter, while TiRex-2, Toto and the variance stay as in the main table. With `--scaling history` the scaling statistics also come from the first minutes only, and the results go to `results/coldstart-history-scaling/`. Then a few metrics that hardly move in the first hours dominate every method's score in the test part, so this variant is kept only as a side observation. TiRex-2 and Toto are not run again in either variant: their saved per-metric errors are rescaled to the new statistics, which is exact for models that normalise their input themselves. In TSB-AD, the last 20% of the history is held out for early stopping, and with 250 or 500 minutes this part is too short for a single 100-minute window. Here the held-out windows may therefore take their context from the minutes before, while the minutes they predict stay in the last 20%. The results go to `results/coldstart/`, one file per method. If the script stops, run it again and it continues where it left off.
 
 6. Alarms with a label-free threshold:
 
@@ -129,6 +129,15 @@ Tested on Windows 11 with Python 3.12. The virtual environment and the data are 
    ```
 
    The threshold of each method on each server is the level exceeded by 1% of its scores on the last 20% of the training part. LSTM and GRU do not train on this part, they only use it to decide when to stop. Every test minute above the threshold is an alarm, and alarm minutes that follow each other form one alarm event. An anomaly counts as found if at least one of its minutes is in alarm, and an alarm event counts as correct if it overlaps an anomaly. Because an alarm that never stops would find every anomaly, the script also reports the share of test time in alarm and, minute by minute, which share of alarm minutes is anomalous (precision) and which share of anomalous minutes is in alarm (recall). It works on the saved scores, so nothing is trained again. The results go to `results/alarms/`, one file per method.
+
+7. Short and long anomalies:
+
+   ```
+   .venv\Scripts\python run_lengths.py --methods LSTM TiRex-2 Var Last-3 IForest
+   .venv\Scripts\python run_lengths.py --methods GRU Toto
+   ```
+
+   Anomalies in the test part are split by length into short (up to 10 minutes), medium (11 to 60) and long (over 60). For every anomaly the script measures how well its minutes stand out from the normal test minutes of the same server: the chance that a random minute of the anomaly has a higher score than a random normal minute (1 means always, 0.5 means no better than chance). No threshold is needed. For long anomalies it also compares the first and the second half, to see whether a model gets used to an anomaly that lasts. The results go to `results/lengths/`, one file per method.
 
 ## Running on Ares (PLGrid)
 
@@ -226,6 +235,7 @@ server-anomaly-detection/
 ├── run_local.py        # simple baselines, LSTM and GRU on all servers
 ├── run_coldstart.py    # cold start: LSTM/GRU on less history vs. methods without training
 ├── run_alarms.py       # label-free threshold, found anomalies and false alarms
+├── run_lengths.py      # how well short and long anomalies stand out
 ├── gru_ad.py           # GRU forecaster (TSB-AD LSTM with GRU layers)
 ├── run_tirex.py        # TiRex-2 on all servers
 ├── run_toto.py         # Toto 2.0 on all servers

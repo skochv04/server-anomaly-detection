@@ -8,22 +8,23 @@ import torch
 from sklearn.preprocessing import StandardScaler
 from torch.utils.data import DataLoader
 
-from common import evaluate, load_series, sliding_window, smd_files
+from common import ZERO_SHOT, evaluate, load_series, sliding_window, smd_files
 from gru_ad import GRUAD
 from TSB_AD.models.LSTMAD import LSTMAD
 from TSB_AD.utils.dataset import ForecastDataset
 
 TRAINED = {"LSTM": LSTMAD, "GRU": GRUAD}
-ZERO_SHOT = {"TiRex-2": "scores/tirex2", "Toto": "scores/toto"}
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--methods", nargs="+", required=True, choices=[*TRAINED, *ZERO_SHOT, "Var"])
 parser.add_argument("--history", nargs="+", default=["250", "500", "1000", "2000", "full"])
 parser.add_argument("--seeds", type=int, default=3)
 parser.add_argument("--index", type=int, default=None)
+parser.add_argument("--scaling", choices=["train", "history"], default="train")
 parser.add_argument("--data", default="data/TSB-AD-M")
-parser.add_argument("--out", default="results/coldstart")
+parser.add_argument("--out", default=None)
 args = parser.parse_args()
+args.out = args.out or ("results/coldstart" if args.scaling == "train" else "results/coldstart-history-scaling")
 
 files = smd_files(args.data)
 if args.index is not None:
@@ -97,7 +98,8 @@ for method in args.methods:
             history = train_len if h == "full" else int(h)
             if history > train_len:
                 continue
-            raw, data, label, train_len = load_series(path, fit_len=history)
+            scale_len = history if args.scaling == "history" else train_len
+            raw, data, label, train_len = load_series(path, fit_len=scale_len)
             for seed in seeds:
                 if (server, h, seed) in done:
                     continue
@@ -108,7 +110,7 @@ for method in args.methods:
                 elif method == "Var":
                     score = window_var(data, w)
                 else:
-                    score = zero_shot_score(method, path, raw, train_len, history)
+                    score = zero_shot_score(method, path, raw, train_len, scale_len)
                 seconds = time.time() - t0
                 vus, f1 = evaluate(score, label, train_len, w)
                 rows.append({"server": server, "method": method, "history": h, "minutes": history,

@@ -4,10 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from common import load_series, smd_files
-
-ZERO_SHOT = {"TiRex-2": "scores/tirex2", "Toto": "scores/toto",
-             "TiRex-2-h1": "scores/tirex2_h1", "Toto-h1": "scores/toto_h1"}
+from common import load_series, score_runs, segments, smd_files
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--methods", nargs="+", required=True)
@@ -23,26 +20,6 @@ out_dir = Path(args.out)
 out_dir.mkdir(parents=True, exist_ok=True)
 
 
-def segments(mask, gap=0):
-    edges = np.flatnonzero(np.diff(np.r_[0, mask.astype(int), 0]))
-    segs = [[s, e] for s, e in zip(edges[::2], edges[1::2])]
-    merged = []
-    for s, e in segs:
-        if merged and s - merged[-1][1] <= gap:
-            merged[-1][1] = e
-        else:
-            merged.append([s, e])
-    return merged
-
-
-def runs(method, path):
-    if method in ZERO_SHOT:
-        f = Path(ZERO_SHOT[method]) / f"{path.stem}.npy"
-        return [(0, np.load(f).mean(axis=1))] if f.exists() else []
-    files = sorted(Path(args.scores).glob(f"{path.stem}_{method}_seed*.npy"))
-    return [(int(f.stem.rsplit("_seed", 1)[1]), np.load(f).astype(float)) for f in files]
-
-
 for method in args.methods:
     rows = []
     for path in smd_files(args.data):
@@ -51,7 +28,7 @@ for method in args.methods:
         days = len(test_label) / 1440
         anomalies = segments(test_label)
         calib_start = int((1 - args.calib) * train_len)
-        for seed, score in runs(method, path):
+        for seed, score in score_runs(method, path, args.scores):
             threshold = np.nanquantile(score[calib_start:train_len], args.quantile)
             alarm = np.nan_to_num(score[train_len:], nan=-np.inf) > threshold
             events = segments(alarm, args.gap)
