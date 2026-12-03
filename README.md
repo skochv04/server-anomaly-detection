@@ -70,6 +70,19 @@ Consultation 3 (27.11.2026): all 22 servers.
 - [x] Comparison table and figures of all methods → [`docs/all-servers.md`](docs/all-servers.md)
 - [ ] Agree with the supervisor how to define the amounts of history for the cold start (train parts are only 500–7,180 points long)
 
+Consultation 4 (11.12.2026): cold start, alarms and analysis.
+
+- [x] Cold start for LSTM, TiRex-2, window variance and distance from normal → [`results/coldstart/`](results/coldstart/), [`results/coldstart-history-scaling/`](results/coldstart-history-scaling/)
+- [ ] Cold start for GRU and Toto 2.0
+- [x] Alarms with a label-free threshold for LSTM, TiRex-2 and the baselines → [`results/alarms/`](results/alarms/)
+- [ ] Alarms for GRU and Toto 2.0
+- [x] Short and long anomalies for LSTM, TiRex-2 and the baselines → [`results/lengths/`](results/lengths/)
+- [ ] Short and long anomalies for GRU and Toto 2.0
+- [x] Servers 071 and 065 up close → [`docs/figures/`](docs/figures/)
+- [ ] TiRex-2 and Toto 2.0 with a 1-minute horizon
+- [ ] Check whether SMD was in the pretraining data of TiRex-2 and Toto 2.0
+- [ ] Description of these runs → [`docs/cold-start-and-alarms.md`](docs/cold-start-and-alarms.md)
+
 ## Setup
 
 Tested on Windows 11 with Python 3.12. The virtual environment and the data are not stored in the repository, so every team member sets them up locally.
@@ -123,7 +136,7 @@ Tested on Windows 11 with Python 3.12. The virtual environment and the data are 
    .venv\Scripts\python run_coldstart.py --methods GRU --history 0
    ```
 
-   A new server has only its first minutes of data. LSTM and GRU are trained again on the first 250 / 500 / 1,000 / 2,000 minutes of each server and on its full training part, three seeds each, and tested on the same test part. A history is skipped on servers whose training part is shorter. Every method also needs the mean and standard deviation of each metric to scale the data, and there are two variants of where they come from. With `--scaling history` they come from the same first minutes, as they would for a new server, and the results go to `results/coldstart-history-scaling/`. This variant answers how much history is needed. Metrics that hardly move in the first hours get a very small standard deviation there, so their scaled values in the test part become very large and weigh heavily in every method's score. With `--scaling train`, the default, they come from the full training part for every method, so only the data LSTM and GRU learn from gets shorter, and the results go to `results/coldstart/`. This variant separates the effect of training from the effect of scaling. `--history 0` scores the test part with an untrained network, to check how much of the result comes from training at all. TiRex-2 and Toto are not run again in either variant: their saved per-metric errors are rescaled to the new statistics, which is exact for models that normalise their input themselves. In TSB-AD, the last 20% of the history is held out for early stopping, and with 250 or 500 minutes this part is too short for a single 100-minute window. Here the held-out windows may therefore take their context from the minutes before, while the minutes they predict stay in the last 20%. There is one file per method. If the script stops, run it again and it continues where it left off.
+   A new server has only its first minutes of data. LSTM and GRU are trained again on the first 250 / 500 / 1,000 / 2,000 minutes of each server and on its full training part, three seeds each, and tested on the same test part. A history is skipped on servers whose training part is shorter. Every method also needs the mean and standard deviation of each metric to scale the data, and there are two variants of where they come from. With `--scaling history` they come from the same first minutes, as they would for a new server, and the results go to `results/coldstart-history-scaling/`. This variant answers how much history is needed. Metrics that hardly move in the first hours get a very small standard deviation there, so their scaled values in the test part become very large and weigh heavily in every method's score. With `--scaling train`, the default, they come from the full training part for every method, so only the data LSTM and GRU learn from gets shorter, and the results go to `results/coldstart/`. This variant separates the effect of training from the effect of scaling. `--history 0` scores the test part with an untrained network, to check how much of the result comes from training at all. TiRex-2 and Toto are not run again in either variant: their saved per-metric errors are rescaled to the new statistics, which is exact for models that normalise their input themselves. In TSB-AD, the last 20% of the history is held out for early stopping, and with 250 or 500 minutes this part is too short for a single 100-minute window. Here the held-out windows may therefore take their context from the minutes before, while the minutes they predict stay in the last 20%. There is one file per method. If the script stops, run it again and it continues where it left off. The figure comparing the methods is made with `.venv\Scripts\python plot_coldstart.py`.
 
 6. Alarms with a label-free threshold:
 
@@ -254,6 +267,7 @@ server-anomaly-detection/
 ├── run_toto.py         # Toto 2.0 on all servers
 ├── plots.py            # figures from the result tables
 ├── plot_server.py      # data, scores and threshold of one server
+├── plot_coldstart.py   # cold-start figure
 ├── collect_scores.py   # result table from saved per-metric errors
 ├── pilot.py            # first pilot on one server
 ├── ares/tirex.slurm    # Slurm job array for Ares
@@ -266,5 +280,6 @@ server-anomaly-detection/
     ├── novelty-search.pl.md
     ├── pilot.md        # pilot results
     ├── all-servers.md  # results on all 22 servers
+    ├── cold-start-and-alarms.md  # cold start, alarms and anomaly length
     └── figures/        # figures made by plots.py
 ```
