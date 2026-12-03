@@ -126,6 +126,16 @@ Krótkie, średnie i długie to miary z sekcji o długości anomalii, a czas w a
 
 Z prognozą na jedną minutę TiRex-2 wypadł gorzej, a nie lepiej. Jego średnie VUS-PR spadło z 0,360 do 0,318, poprawił się tylko na jednym serwerze, 067, a największy spadek był na serwerze 071, o 0,147. Prognoza na następną minutę prawdopodobnie trzyma się bliżej kilku ostatnich wartości, więc model zachowuje się bardziej jak Last-3: krótkie anomalie wyróżniają się bardziej, średnie i długie mniej. Nadal uzyskał wyższy wynik niż lepsza z LSTM i GRU na tych samych sześciu serwerach co wcześniej. Prognoza na 10 minut nie stawiała więc TiRex-2 w gorszej sytuacji, a jego dystans do trenowanych modeli nie wynika z innego horyzontu. Obliczenia trwały też od 33 do 46 minut na serwer na jednej karcie V100 zamiast około 6, bo model jest wywoływany dla każdej minuty osobno.
 
+## Czy SMD było w danych do wstępnego trenowania?
+
+Gdyby wstępnie wytrenowany model widział SMD podczas wstępnego trenowania, jego wyniki bez trenowania na SMD byłyby zbyt optymistyczne. Dlatego sprawdziliśmy źródła danych podane dla każdego modelu.
+
+TiRex-2 jest wstępnie trenowany na zbiorze treningowym Chronos (Ansari i in., 2024), archiwum LOTSA (Woo i in., 2024), części GIFT-Eval przeznaczonej do wstępnego trenowania (Aksu i in., 2024), syntetycznych szeregach z procesów gaussowskich oraz niewielkiej domieszce syntetycznych układów chaotycznych (Gilpin, 2021), zgodnie z listą w artykule o TiRex-2 (NX-AI, 2026). Jego przykłady wielowymiarowe nie pochodzą z prawdziwych danych, tylko powstają przez łączenie szeregów jednowymiarowych. Przeszukaliśmy 174 podzbiory LOTSA, zbiory Chronos i część GIFT-Eval do wstępnego trenowania pod kątem SMD oraz pokrewnych benchmarków wykrywania anomalii PSM, MSL i SMAP i nie znaleźliśmy żadnego z nich.
+
+TiRex-2 mógł jednak widzieć metryki serwerów innych firm. LOTSA i część GIFT-Eval do wstępnego trenowania zawierają trzy zbiory z chmury: ślady maszyn wirtualnych Azure z 2017 roku, dane klastra Borg z 2011 roku i ślad klastra Alibaba z 2018 roku. Artykuł oznacza dane Azure i Borg jako użyte dla jednego ze swoich wariantów modelu i nie podaje dokładnie, na jakich danych trenowano domyślny wariant, którego użyliśmy. TiRex-2 nie widział więc SMD, ale metryki serwerów prawdopodobnie nie są dla niego całkiem nowe.
+
+Toto 2.0: …
+
 ## Wnioski
 
 …

@@ -126,6 +126,16 @@ Short, medium and long are the measures from the section on anomaly length, and 
 
 With a one-minute forecast TiRex-2 became worse, not better. Its mean VUS-PR fell from 0.360 to 0.318, it improved on only one server, 067, and the largest drop was on server 071, by 0.147. A forecast for the next minute probably stays closer to the last few values, so the model behaves more like Last-3: short anomalies stand out more, medium and long ones less. It still scored higher than the better of LSTM and GRU on the same six servers as before. The 10-minute forecast therefore did not put TiRex-2 at a disadvantage, and its gap to the trained models does not come from the different horizon. The run also took 33 to 46 minutes per server on one V100 instead of about 6, because the model is called once for every minute.
 
+## Was SMD in the pretraining data?
+
+If a pretrained model had seen SMD during pretraining, its zero-shot results on SMD would be too optimistic. We therefore checked the data sources named for each model.
+
+TiRex-2 is pretrained on the training collection of Chronos (Ansari et al., 2024), the LOTSA archive (Woo et al., 2024), the pretraining part of GIFT-Eval (Aksu et al., 2024), synthetic series drawn from Gaussian processes and a small share of synthetic chaotic systems (Gilpin, 2021), as listed in the TiRex-2 paper (NX-AI, 2026). Its multivariate examples are not taken from real data but built by combining univariate series. We searched the 174 subsets of LOTSA, the datasets of Chronos and the pretraining part of GIFT-Eval for SMD and for the related anomaly-detection benchmarks PSM, MSL and SMAP, and found none of them.
+
+TiRex-2 may still have seen server metrics of other companies. LOTSA and the pretraining part of GIFT-Eval contain three cloud datasets: Azure virtual machine traces from 2017, Borg cluster data from 2011 and the Alibaba cluster trace from 2018. The paper marks the Azure and Borg data as used for one of its checkpoints, and it does not say exactly which data the default checkpoint we used was trained on. So TiRex-2 did not see SMD, but server metrics are probably not completely new to it.
+
+Toto 2.0: …
+
 ## Conclusions
 
 …
