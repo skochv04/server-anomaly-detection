@@ -23,7 +23,7 @@ server metrics → model forecast → forecast error → anomaly score → thres
 
 | Model | Mode |
 |---|---|
-| Last-3, window variance | one-line baselines, no training |
+| Last-3, window variance, distance from normal | one-line baselines, no training |
 | Isolation Forest | baseline, no temporal context |
 | LSTM | trained per server |
 | GRU | trained per server |
@@ -108,23 +108,27 @@ Tested on Windows 11 with Python 3.12. The virtual environment and the data are 
    .venv\Scripts\python run_tirex.py --index 0 --max-windows 64
    ```
 
-   `run_local.py` runs Last-3, window variance, Isolation Forest, LSTM and GRU on all 22 SMD servers. It writes one row per server, method and seed to `results/local.csv` and the full anomaly scores to `scores/`. If it stops, run it again and it continues where it left off.
+   `run_local.py` runs Last-3, window variance, distance from normal, Isolation Forest, LSTM and GRU on all 22 SMD servers. Distance from normal is the mean squared value of all metrics after scaling, that is, how far each minute is from the average of the training part. It writes one row per server, method and seed to `results/local.csv` and the full anomaly scores to `scores/`. If it stops, run it again and it continues where it left off.
 
    `run_tirex.py` runs TiRex-2 on all servers, or on one server with `--index`. `--max-windows` makes a short speed test without saving. For every point and metric it saves the squared error of the median forecast to `scores/tirex2/`, so the way metrics are combined can be changed later without running the model again. On Windows without a C++ compiler, tirex-2 fails in `torch.compile`, so the script sets `TORCHDYNAMO_DISABLE=1`.
 
 5. Cold start:
 
    ```
-   .venv\Scripts\python run_coldstart.py --methods LSTM Var TiRex-2
+   .venv\Scripts\python run_coldstart.py --methods LSTM Var Dist TiRex-2
+   .venv\Scripts\python run_coldstart.py --methods LSTM Var Dist TiRex-2 --scaling history
+   .venv\Scripts\python run_coldstart.py --methods LSTM --history 0
    .venv\Scripts\python run_coldstart.py --methods GRU Toto
+   .venv\Scripts\python run_coldstart.py --methods GRU Toto --scaling history
+   .venv\Scripts\python run_coldstart.py --methods GRU --history 0
    ```
 
-   LSTM and GRU are trained again on the first 250 / 500 / 1,000 / 2,000 minutes of each server and on its full training part, three seeds each, and tested on the same test part. A history is skipped on servers whose training part is shorter. By default the scaling statistics come from the full training part for every method, so only the data LSTM and GRU learn from gets shorter, while TiRex-2, Toto and the variance stay as in the main table. With `--scaling history` the scaling statistics also come from the first minutes only, and the results go to `results/coldstart-history-scaling/`. Then a few metrics that hardly move in the first hours dominate every method's score in the test part, so this variant is kept only as a side observation. TiRex-2 and Toto are not run again in either variant: their saved per-metric errors are rescaled to the new statistics, which is exact for models that normalise their input themselves. In TSB-AD, the last 20% of the history is held out for early stopping, and with 250 or 500 minutes this part is too short for a single 100-minute window. Here the held-out windows may therefore take their context from the minutes before, while the minutes they predict stay in the last 20%. The results go to `results/coldstart/`, one file per method. If the script stops, run it again and it continues where it left off.
+   A new server has only its first minutes of data. LSTM and GRU are trained again on the first 250 / 500 / 1,000 / 2,000 minutes of each server and on its full training part, three seeds each, and tested on the same test part. A history is skipped on servers whose training part is shorter. Every method also needs the mean and standard deviation of each metric to scale the data, and there are two variants of where they come from. With `--scaling history` they come from the same first minutes, as they would for a new server, and the results go to `results/coldstart-history-scaling/`. This variant answers how much history is needed. Metrics that hardly move in the first hours get a very small standard deviation there, so their scaled values in the test part become very large and weigh heavily in every method's score. With `--scaling train`, the default, they come from the full training part for every method, so only the data LSTM and GRU learn from gets shorter, and the results go to `results/coldstart/`. This variant separates the effect of training from the effect of scaling. `--history 0` scores the test part with an untrained network, to check how much of the result comes from training at all. TiRex-2 and Toto are not run again in either variant: their saved per-metric errors are rescaled to the new statistics, which is exact for models that normalise their input themselves. In TSB-AD, the last 20% of the history is held out for early stopping, and with 250 or 500 minutes this part is too short for a single 100-minute window. Here the held-out windows may therefore take their context from the minutes before, while the minutes they predict stay in the last 20%. There is one file per method. If the script stops, run it again and it continues where it left off.
 
 6. Alarms with a label-free threshold:
 
    ```
-   .venv\Scripts\python run_alarms.py --methods LSTM TiRex-2 Var Last-3 IForest
+   .venv\Scripts\python run_alarms.py --methods LSTM TiRex-2 Var Dist Last-3 IForest
    .venv\Scripts\python run_alarms.py --methods GRU Toto
    ```
 
@@ -133,11 +137,20 @@ Tested on Windows 11 with Python 3.12. The virtual environment and the data are 
 7. Short and long anomalies:
 
    ```
-   .venv\Scripts\python run_lengths.py --methods LSTM TiRex-2 Var Last-3 IForest
+   .venv\Scripts\python run_lengths.py --methods LSTM TiRex-2 Var Dist Last-3 IForest
    .venv\Scripts\python run_lengths.py --methods GRU Toto
    ```
 
    Anomalies in the test part are split by length into short (up to 10 minutes), medium (11 to 60) and long (over 60). For every anomaly the script measures how well its minutes stand out from the normal test minutes of the same server: the chance that a random minute of the anomaly has a higher score than a random normal minute (1 means always, 0.5 means no better than chance). No threshold is needed. For long anomalies it also compares the first and the second half, to see whether a model gets used to an anomaly that lasts. The results go to `results/lengths/`, one file per method.
+
+8. One server close up:
+
+   ```
+   .venv\Scripts\python plot_server.py --server 071
+   .venv\Scripts\python plot_server.py --server 065 --days 1 3
+   ```
+
+   The figure shows the test part of one server: the three metrics that change most during anomalies, then the score of every method with its label-free threshold from step 6, with the labeled anomalies shaded. Trained methods are shown for seed 0. Methods without saved scores are skipped. `--days` zooms in on a range of days. The figure goes to `docs/figures/`.
 
 ## Running on Ares (PLGrid)
 
@@ -240,6 +253,7 @@ server-anomaly-detection/
 ├── run_tirex.py        # TiRex-2 on all servers
 ├── run_toto.py         # Toto 2.0 on all servers
 ├── plots.py            # figures from the result tables
+├── plot_server.py      # data, scores and threshold of one server
 ├── collect_scores.py   # result table from saved per-metric errors
 ├── pilot.py            # first pilot on one server
 ├── ares/tirex.slurm    # Slurm job array for Ares

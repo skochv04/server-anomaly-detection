@@ -16,7 +16,7 @@ from TSB_AD.utils.dataset import ForecastDataset
 TRAINED = {"LSTM": LSTMAD, "GRU": GRUAD}
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--methods", nargs="+", required=True, choices=[*TRAINED, *ZERO_SHOT, "Var"])
+parser.add_argument("--methods", nargs="+", required=True, choices=[*TRAINED, *ZERO_SHOT, "Var", "Dist"])
 parser.add_argument("--history", nargs="+", default=["250", "500", "1000", "2000", "full"])
 parser.add_argument("--seeds", type=int, default=3)
 parser.add_argument("--index", type=int, default=None)
@@ -66,7 +66,7 @@ def trained_score(method, data, history, seed):
     torch.manual_seed(seed)
     np.random.seed(seed)
     clf = TRAINED[method](window_size=100, pred_len=1, lr=0.0008, feats=data.shape[1], batch_size=128)
-    epochs = train(clf, data[:history])
+    epochs = train(clf, data[:history]) if history else 0
     return clf.decision_function(data), epochs
 
 
@@ -96,7 +96,7 @@ for method in args.methods:
         w = sliding_window(full_data)
         for h in args.history:
             history = train_len if h == "full" else int(h)
-            if history > train_len:
+            if history > train_len or (history == 0 and method not in TRAINED):
                 continue
             scale_len = history if args.scaling == "history" else train_len
             raw, data, label, train_len = load_series(path, fit_len=scale_len)
@@ -109,6 +109,8 @@ for method in args.methods:
                     score, epochs = trained_score(method, data, history, seed)
                 elif method == "Var":
                     score = window_var(data, w)
+                elif method == "Dist":
+                    score = (data ** 2).mean(axis=1)
                 else:
                     score = zero_shot_score(method, path, raw, train_len, scale_len)
                 seconds = time.time() - t0

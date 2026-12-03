@@ -16,8 +16,8 @@ args = parser.parse_args()
 TRAINED, ZERO_SHOT, BASELINE = "#257de0", "#f47230", "#8a8a8a"
 TEXT, GRID = "#191919", "#e5e5e5"
 GROUP = {"LSTM": TRAINED, "GRU": TRAINED, "TiRex-2": ZERO_SHOT, "Toto": ZERO_SHOT,
-         "Var": BASELINE, "Last-3": BASELINE, "IForest": BASELINE}
-NAMES = {"Var": "Window variance", "IForest": "Isolation Forest", "Toto": "Toto 2.0"}
+         "Dist": BASELINE, "Var": BASELINE, "Last-3": BASELINE, "IForest": BASELINE}
+NAMES = {"Var": "Window variance", "Dist": "Distance from normal", "IForest": "Isolation Forest", "Toto": "Toto 2.0"}
 
 plt.rcParams.update({"font.size": 10, "text.color": TEXT, "axes.labelcolor": TEXT,
                      "xtick.color": TEXT, "ytick.color": TEXT, "axes.edgecolor": GRID,
@@ -27,7 +27,7 @@ results = Path(args.results)
 table = pd.concat([pd.read_csv(f, dtype={"server": str}) for f in sorted(results.glob("*.csv"))])
 table["server"] = table["server"].str.zfill(3)
 vus = table.groupby(["server", "method"])["VUS-PR"].mean().unstack()
-methods = [m for m in ["LSTM", "GRU", "TiRex-2", "Toto", "Var", "Last-3", "IForest"] if m in vus]
+methods = [m for m in ["LSTM", "GRU", "TiRex-2", "Toto", "Dist", "Var", "Last-3", "IForest"] if m in vus]
 vus = vus[methods]
 labels = [NAMES.get(m, m) for m in methods]
 out = Path(args.out)

@@ -35,6 +35,10 @@ def last3(data, k=3):
     return np.nan_to_num(((data - prev) ** 2).mean(axis=1))
 
 
+def distance(data):
+    return (data ** 2).mean(axis=1)
+
+
 def window_var(data, w):
     return pd.DataFrame(data).rolling(w, min_periods=1).var().fillna(0).values.mean(axis=1)
 
@@ -66,7 +70,8 @@ for path in smd_files(args.data):
     raw, data, label, train_len = load_series(path)
     w = sliding_window(data)
     runs = [("Last-3", 0, lambda: last3(data)),
-            ("Var", 0, lambda: window_var(data, w))]
+            ("Var", 0, lambda: window_var(data, w)),
+            ("Dist", 0, lambda: distance(data))]
     runs += [("IForest", s, lambda s=s: iforest(raw, w, s)) for s in range(args.if_seeds)]
     runs += [("LSTM", s, lambda s=s: lstm(data, train_len, s)) for s in range(args.lstm_seeds)]
     runs += [("GRU", s, lambda s=s: gru(data, train_len, s)) for s in range(args.gru_seeds)]
