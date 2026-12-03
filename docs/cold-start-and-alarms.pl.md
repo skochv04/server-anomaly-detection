@@ -115,10 +115,16 @@ Na serwerze 065 TiRex-2 uzyskał 0,23, a LSTM 0,73. Główna anomalia jest dług
 
 W poprzednim etapie TiRex-2 i Toto 2.0 prognozowały 10 minut do przodu, a LSTM i GRU jedną minutę. Prognoza na dalej jest trudniejsza, więc porównanie mogło faworyzować trenowane modele. Tutaj oba wstępnie wytrenowane modele uruchamiamy ponownie z prognozą na jedną minutę i krokiem jednej minuty, bez innych zmian.
 
-| Metoda | Średnie VUS-PR, 10 minut do przodu | Średnie VUS-PR, 1 minuta do przodu |
-|---|---|---|
-| TiRex-2 | 0,360 | … |
-| Toto 2.0 | 0,352 | … |
+| Metoda | Prognoza | Średnie VUS-PR | Mediana VUS-PR | Krótkie | Średnie | Długie | Czas w alarmie |
+|---|---|---|---|---|---|---|---|
+| TiRex-2 | 10 minut | 0,360 | 0,280 | 0,829 | 0,806 | 0,797 | 4,6% |
+| TiRex-2 | 1 minuta | 0,318 | 0,223 | 0,875 | 0,774 | 0,779 | 4,2% |
+| Toto 2.0 | 10 minut | 0,352 | 0,254 | … | … | … | … |
+| Toto 2.0 | 1 minuta | … | … | … | … | … | … |
+
+Krótkie, średnie i długie to miary z sekcji o długości anomalii, a czas w alarmie liczymy z progiem z sekcji o alarmach.
+
+Z prognozą na jedną minutę TiRex-2 wypadł gorzej, a nie lepiej. Jego średnie VUS-PR spadło z 0,360 do 0,318, poprawił się tylko na jednym serwerze, 067, a największy spadek był na serwerze 071, o 0,147. Prognoza na następną minutę prawdopodobnie trzyma się bliżej kilku ostatnich wartości, więc model zachowuje się bardziej jak Last-3: krótkie anomalie wyróżniają się bardziej, średnie i długie mniej. Nadal uzyskał wyższy wynik niż lepsza z LSTM i GRU na tych samych sześciu serwerach co wcześniej. Prognoza na 10 minut nie stawiała więc TiRex-2 w gorszej sytuacji, a jego dystans do trenowanych modeli nie wynika z innego horyzontu. Obliczenia trwały też od 33 do 46 minut na serwer na jednej karcie V100 zamiast około 6, bo model jest wywoływany dla każdej minuty osobno.
 
 ## Wnioski
 

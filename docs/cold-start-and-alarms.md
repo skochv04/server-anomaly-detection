@@ -115,10 +115,16 @@ On server 065 TiRex-2 scored 0.23 and LSTM 0.73. The main anomaly is long: from 
 
 In the previous stage TiRex-2 and Toto 2.0 forecast 10 minutes ahead, while LSTM and GRU forecast one minute. A forecast further ahead is harder, so the comparison could favour the trained models. Here both pretrained models run again with a forecast of one minute and a step of one minute, everything else unchanged.
 
-| Method | Mean VUS-PR, 10 minutes ahead | Mean VUS-PR, 1 minute ahead |
-|---|---|---|
-| TiRex-2 | 0.360 | … |
-| Toto 2.0 | 0.352 | … |
+| Method | Forecast | Mean VUS-PR | Median VUS-PR | Short | Medium | Long | Time in alarm |
+|---|---|---|---|---|---|---|---|
+| TiRex-2 | 10 minutes | 0.360 | 0.280 | 0.829 | 0.806 | 0.797 | 4.6% |
+| TiRex-2 | 1 minute | 0.318 | 0.223 | 0.875 | 0.774 | 0.779 | 4.2% |
+| Toto 2.0 | 10 minutes | 0.352 | 0.254 | … | … | … | … |
+| Toto 2.0 | 1 minute | … | … | … | … | … | … |
+
+Short, medium and long are the measures from the section on anomaly length, and the time in alarm uses the threshold from the section on alarms.
+
+With a one-minute forecast TiRex-2 became worse, not better. Its mean VUS-PR fell from 0.360 to 0.318, it improved on only one server, 067, and the largest drop was on server 071, by 0.147. A forecast for the next minute probably stays closer to the last few values, so the model behaves more like Last-3: short anomalies stand out more, medium and long ones less. It still scored higher than the better of LSTM and GRU on the same six servers as before. The 10-minute forecast therefore did not put TiRex-2 at a disadvantage, and its gap to the trained models does not come from the different horizon. The run also took 33 to 46 minutes per server on one V100 instead of about 6, because the model is called once for every minute.
 
 ## Conclusions
 
