@@ -73,16 +73,16 @@ Consultation 3 (27.11.2026): all 22 servers.
 Consultation 4 (11.12.2026): cold start, alarms and analysis.
 
 - [x] Cold start for LSTM, TiRex-2, window variance and distance from normal → [`results/coldstart/`](results/coldstart/), [`results/coldstart-history-scaling/`](results/coldstart-history-scaling/)
-- [ ] Cold start for GRU and Toto 2.0
+- [x] Cold start for GRU and Toto 2.0
 - [x] Alarms with a label-free threshold for LSTM, TiRex-2 and the baselines → [`results/alarms/`](results/alarms/)
-- [ ] Alarms for GRU and Toto 2.0
+- [x] Alarms for GRU and Toto 2.0
 - [x] Short and long anomalies for LSTM, TiRex-2 and the baselines → [`results/lengths/`](results/lengths/)
-- [ ] Short and long anomalies for GRU and Toto 2.0
+- [x] Short and long anomalies for GRU and Toto 2.0
 - [x] Servers 071 and 065 up close → [`docs/figures/`](docs/figures/)
 - [x] TiRex-2 with a 1-minute horizon on Ares → [`results/tirex2_h1.csv`](results/tirex2_h1.csv)
-- [ ] Toto 2.0 with a 1-minute horizon
+- [x] Toto 2.0 with a 1-minute horizon on Ares → [`results/toto_h1.csv`](results/toto_h1.csv)
 - [x] Check whether SMD was in the pretraining data of TiRex-2 → [`docs/cold-start-and-alarms.md`](docs/cold-start-and-alarms.md)
-- [ ] The same check for Toto 2.0
+- [x] The same check for Toto 2.0
 - [ ] Description of these runs → [`docs/cold-start-and-alarms.md`](docs/cold-start-and-alarms.md)
 
 ## Setup
