@@ -10,18 +10,18 @@ After scaling, every value of a metric says how many standard deviations it lies
 
 We added it because of the cold-start experiment. An LSTM that was not trained at all, with random weights, reached almost the same mean VUS-PR as the trained one, 0.445 against 0.448 on the 22 servers. An untrained network predicts almost the same value for every minute, close to 0, and after scaling 0 is the mean of the training part. Its prediction error then only measures how far a minute is from that mean. The distance from normal computes the same thing directly, without a network.
 
-| Method | Mean VUS-PR | Median VUS-PR | Best on | Average place | Mean F1 |
-|---|---|---|---|---|---|
-| LSTM (3 seeds) | 0.448 | 0.402 | 2 | 3.68 | 0.505 |
-| GRU (3 seeds) | 0.448 | 0.398 | 2 | 3.98 | 0.507 |
-| Distance from normal | 0.444 | 0.375 | 4 | 3.84 | 0.502 |
-| Moving-window variance | 0.418 | 0.398 | 8 | 3.36 | 0.482 |
-| TiRex-2 | 0.360 | 0.280 | 0 | 5.18 | 0.386 |
-| Toto 2.0 | 0.352 | 0.254 | 0 | 5.55 | 0.379 |
-| Last-3 | 0.343 | 0.260 | 3 | 5.09 | 0.393 |
-| Isolation Forest (5 seeds) | 0.298 | 0.260 | 3 | 5.32 | 0.453 |
+| Method | Mean VUS-PR | Median VUS-PR | Best on |
+|---|---|---|---|
+| LSTM (3 seeds) | 0.448 | 0.402 | 2 |
+| GRU (3 seeds) | 0.448 | 0.398 | 2 |
+| Distance from normal | 0.444 | 0.375 | 4 |
+| Moving-window variance | 0.418 | 0.398 | 8 |
+| TiRex-2 | 0.360 | 0.280 | 0 |
+| Toto 2.0 | 0.352 | 0.254 | 0 |
+| Last-3 | 0.343 | 0.260 | 3 |
+| Isolation Forest (5 seeds) | 0.298 | 0.260 | 3 |
 
-VUS-PR and F1 are computed as in the previous stage. The average place is now among eight methods (1 is best, 8 is worst), and some servers where LSTM or GRU used to be the best now go to the distance from normal.
+VUS-PR is computed as in the previous stage. Some servers where LSTM or GRU used to be the best now go to the distance from normal.
 
 On a server, LSTM and the distance from normal differ by 0.017 on average and by at most 0.085, and the correlation of their results over the 22 servers is 0.993. Their alarms and their results on short and long anomalies, given below, are also almost the same. On SMD the score of LSTM therefore behaves like a measure of how far a minute is from the average of the training part, and what the network learns adds little to it. GRU shows the same: untrained it reached 0.445, trained 0.448, and GRU and the distance from normal differ by 0.020 on a server on average and by at most 0.092, with a correlation of 0.990.
 
@@ -31,9 +31,9 @@ TiRex-2 scored higher than the distance from normal on 7 servers: 058, 064, 067,
 
 A new server has only its first minutes of data. LSTM is trained again on only the first 250, 500, 1,000 and 2,000 minutes of each server, about 4, 8, 17 and 33 hours, and on its full training part, with three seeds, and every version is tested on the same test part. History is given in minutes rather than in percent, because the training parts are short. A history is used only on servers whose training part is at least that long: all 22 servers for 250 and 500 minutes, 18 for 1,000 and 13 for 2,000. To compare like with like, the tables and the figure below use only the 13 servers that have every history.
 
-In TSB-AD the last 20% of the training data is held out to decide when to stop training. With 250 or 500 minutes this part is shorter than the 100 minutes LSTM looks at, so no held-out example can be built and training stops after a few epochs. We therefore let the held-out examples take their 100-minute context from the minutes before, while the minutes they predict stay in the last 20%. With the full training part the results match the main table within 0.004.
+Retrained on the full training part, LSTM matches the main table within 0.004.
 
-Every method also needs the mean and the standard deviation of each metric for scaling, and a new server knows them only from its first minutes. We therefore ran two variants. In the first, the scaling also comes from the first minutes only, as it would for a real new server. In the second, it comes from the full training part for every method, so only the data LSTM learns from gets shorter. The second variant is not realistic, but it separates the effect of training from the effect of scaling. TiRex-2 and Toto 2.0 were not run again. Their saved errors were rescaled to the new statistics, which is equivalent to running them again, because both models normalise their input themselves.
+Every method also needs the mean and the standard deviation of each metric for scaling, and a new server knows them only from its first minutes. We therefore ran two variants. In the first, the scaling also comes from the first minutes only, as it would for a real new server. In the second, it comes from the full training part for every method, so only the data LSTM learns from gets shorter. The second variant is not realistic, but it separates the effect of training from the effect of scaling. TiRex-2 and Toto 2.0 were not run again: their saved errors were rescaled to the new statistics, which is equivalent because both models normalise their input themselves.
 
 ![Cold start](figures/coldstart.png)
 
@@ -48,9 +48,7 @@ Scaling from the first minutes only (mean VUS-PR, 13 servers):
 | TiRex-2 | 0.376 | 0.378 | 0.422 | 0.391 | 0.379 |
 | Toto 2.0 | 0.361 | 0.355 | 0.399 | 0.377 | 0.365 |
 
-In this variant LSTM and TiRex-2 are level at 250 and 500 minutes. At 1,000 minutes LSTM is slightly ahead, 0.431 against 0.422, and from 2,000 minutes it is clearly ahead, 0.459 against 0.391. LSTM scored higher than TiRex-2 on 7 of the 13 servers at 250 minutes, on 6 at 500, 7 at 1,000, 9 at 2,000 and 11 with the full training part. LSTM therefore catches up with TiRex-2 after about 1,000 to 2,000 minutes, between 17 and 33 hours of history. The distance from normal follows LSTM at every point. The moving-window variance is ahead of all of them at 250 and 500 minutes.
-
-GRU gives almost the same means as LSTM at every history, at most 0.001 apart. Toto 2.0 stays a little below TiRex-2 at every history and scored higher than it on only 3 to 5 of the 13 servers. GRU scored higher than Toto 2.0 on 7 of the 13 servers at 250 minutes, 7 at 500, 8 at 1,000, 9 at 2,000 and 11 with the full training part, almost the same counts as against TiRex-2.
+In this variant LSTM and TiRex-2 are level at 250 and 500 minutes. At 1,000 minutes LSTM is slightly ahead, 0.431 against 0.422, and from 2,000 minutes it is clearly ahead, 0.459 against 0.391. LSTM therefore catches up with TiRex-2 after about 1,000 to 2,000 minutes, between 17 and 33 hours of history. GRU gives almost the same means as LSTM at every history, at most 0.001 apart, and the distance from normal follows them at every point. Toto 2.0 stays a little below TiRex-2 at every history. The moving-window variance is ahead of all of them at 250 and 500 minutes.
 
 The low values at the start come from the scaling. In the first few hours some metrics hardly move, so their standard deviation is very small. In the test part their scaled values then become very large, on one server up to about 234,000 standard deviations, and these few metrics decide the score of every method. With 250 minutes the three seeds of LSTM gave exactly the same VUS-PR on 8 of the 22 servers, because the network made no difference next to these values. TiRex-2 itself needs no history, but its score is a mean over metrics scaled in the same way, so it changes too.
 
@@ -65,9 +63,7 @@ Scaling from the full training part (mean VUS-PR, 13 servers):
 | TiRex-2 | 0.379 | 0.379 | 0.379 | 0.379 | 0.379 | 0.379 |
 | Toto 2.0 | 0.365 | 0.365 | 0.365 | 0.365 | 0.365 | 0.365 |
 
-Here only LSTM changes, and it hardly does. LSTM trained on 250 minutes is as good as LSTM trained on the full training part, 0.477 against 0.479, and an untrained LSTM reaches 0.476. LSTM trained on 250 minutes ran 49 epochs on average, so the result does not come from training that stopped early. LSTM scored higher than TiRex-2 on 11 of the 13 servers at every history. What a new server lacks is therefore not data to train the network on, but knowledge of the usual level and spread of each metric.
-
-GRU behaves the same: 0.477 without training, 0.478 after 250 minutes and 0.478 with the full training part, 49 epochs on average at 250 minutes. It scored higher than TiRex-2 and than Toto 2.0 on 11 of the 13 servers at every history.
+Here only LSTM and GRU change, and they hardly do. LSTM trained on 250 minutes is as good as LSTM trained on the full training part, 0.477 against 0.479, and an untrained LSTM reaches 0.476. GRU gives 0.478, 0.478 and 0.477. Both ran 49 epochs on average at 250 minutes, so the result does not come from training that stopped early. Both scored higher than TiRex-2 and Toto 2.0 on 11 of the 13 servers at every history. What a new server lacks is therefore not data to train the network on, but knowledge of the usual level and spread of each metric.
 
 ## Alarm threshold and false alarms
 
@@ -84,7 +80,7 @@ The threshold of a method on a server is the level exceeded by only 1% of its sc
 | Last-3 | 4.7% | 96.4% | 13.6% | 22.8 | 34.0% | 40.7% |
 | Isolation Forest | 16.4% | 51.3% | 7.1% | 15.0 | 20.1% | 54.0% |
 
-LSTM and the distance from normal are in alarm about 40% of the time, and on 10 of the 22 servers more than half of the time. Both compare every minute with the level of the training part, and the servers slowly move away from that level, so in the test part their scores are often higher than anything seen at the end of the training part. They find almost every anomaly, but only 16% of their alarm minutes are anomalous. TiRex-2 and Last-3 compare a minute with the minutes just before it. They are in alarm only about 5% of the time, and about a third of their alarm minutes are anomalous, but their alarms are short and frequent, so they still raise more than 20 false alarm events per day. The moving-window variance raises the fewest false alarm events, 3.6 per day, but its events are long and together cover a quarter of the test time. GRU behaves like LSTM: it is in alarm 39.3% of the time, also more than half of the time on 10 of the 22 servers, and 16.8% of its alarm minutes are anomalous. Toto 2.0 behaves like TiRex-2: 4.5% of the time in alarm, 31.7% of alarm minutes anomalous and 28.6 false alarm events per day. With a threshold this simple, every method either raises tens of false alarm events per day or stays in alarm for a large part of the time.
+LSTM and the distance from normal are in alarm about 40% of the time, and on 10 of the 22 servers more than half of the time. Both compare every minute with the level of the training part, and the servers slowly move away from that level, so in the test part their scores are often higher than anything seen at the end of the training part. They find almost every anomaly, but only 16% of their alarm minutes are anomalous. TiRex-2 and Last-3 compare a minute with the minutes just before it. They are in alarm only about 5% of the time, and about a third of their alarm minutes are anomalous, but their alarms are short and frequent, so they still raise more than 20 false alarm events per day. The moving-window variance raises the fewest false alarm events, 3.6 per day, but its events are long and together cover a quarter of the test time. GRU behaves like LSTM, and Toto 2.0 like TiRex-2. With a threshold this simple, every method either raises tens of false alarm events per day or stays in alarm for a large part of the time.
 
 ## Short and long anomalies
 
@@ -101,7 +97,7 @@ The 194 anomalies were split by length into 61 short ones (up to 10 minutes), 63
 | Last-3 | 0.929 | 0.793 | 0.768 | 0.771 | 0.766 |
 | Isolation Forest | 0.570 | 0.767 | 0.795 | 0.793 | 0.797 |
 
-Last-3 and TiRex-2, which compare a minute with the minutes just before it, separate short anomalies much better than LSTM and the distance from normal, 0.929 and 0.829 against 0.738 and 0.728. LSTM and the distance from normal do better on long anomalies than on short ones. On average TiRex-2 does not get used to long anomalies: their second half stands out at least as much as the first. The moving-window variance does well on every length, and Isolation Forest hardly separates short anomalies from normal minutes. GRU gives almost the same values as LSTM, and Toto 2.0 almost the same as TiRex-2: 0.826 on short anomalies against 0.790 on long ones, and the same values in the first and the second half of long anomalies, 0.791 and 0.789.
+Last-3 and TiRex-2, which compare a minute with the minutes just before it, separate short anomalies much better than LSTM and the distance from normal, 0.929 and 0.829 against 0.738 and 0.728. LSTM and the distance from normal do better on long anomalies than on short ones. On average TiRex-2 does not get used to long anomalies: their second half stands out at least as much as the first. The moving-window variance does well on every length, and Isolation Forest hardly separates short anomalies from normal minutes. GRU gives almost the same values as LSTM, and Toto 2.0 almost the same as TiRex-2.
 
 ## Two servers up close
 
@@ -128,19 +124,19 @@ In the previous stage TiRex-2 and Toto 2.0 forecast 10 minutes ahead, while LSTM
 
 Short, medium and long are the measures from the section on anomaly length, and the time in alarm uses the threshold from the section on alarms.
 
-With a one-minute forecast TiRex-2 became worse, not better. Its mean VUS-PR fell from 0.360 to 0.318, it improved on only one server, 067, and the largest drop was on server 071, by 0.147. A forecast for the next minute probably stays closer to the last few values, so the model behaves more like Last-3: short anomalies stand out more, medium and long ones less. It still scored higher than the better of LSTM and GRU on the same six servers as before. The 10-minute forecast therefore did not put TiRex-2 at a disadvantage, and its gap to the trained models does not come from the different horizon. The run also took 33 to 46 minutes per server on one V100 instead of about 6, because the model is called once for every minute.
+With a one-minute forecast TiRex-2 became worse, not better. Its mean VUS-PR fell from 0.360 to 0.318, it improved on only one server, 067, and the largest drop was on server 071, by 0.147. A forecast for the next minute probably stays closer to the last few values, so the model behaves more like Last-3: short anomalies stand out more, medium and long ones less.
 
-Toto 2.0 changed in the same way. Its mean VUS-PR fell from 0.352 to 0.310, it improved on only two servers, 061 and 067, and the largest drop was again on server 071, by 0.171. Short anomalies stand out more, 0.861 against 0.826, and medium and long ones less. With a one-minute forecast it scored higher than the better of LSTM and GRU on six servers, the same six as TiRex-2 (064, 067, 068, 071, 077, 078), and no longer on 058. So for Toto 2.0, too, the 10-minute forecast did not cause its gap to the trained models.
+Toto 2.0 changed in the same way. Its mean VUS-PR fell from 0.352 to 0.310, it improved only on servers 061 and 067, and the largest drop was again on server 071, by 0.171. With a one-minute forecast both models still scored higher than the better of LSTM and GRU on the same six servers, 064, 067, 068, 071, 077 and 078. The 10-minute forecast therefore did not put them at a disadvantage, and their gap to the trained models does not come from the different horizon.
 
 ## Was SMD in the pretraining data?
 
 If a pretrained model had seen SMD during pretraining, its zero-shot results on SMD would be too optimistic. We therefore checked the data sources named for each model.
 
-TiRex-2 is pretrained on the training collection of Chronos (Ansari et al., 2024), the LOTSA archive (Woo et al., 2024), the pretraining part of GIFT-Eval (Aksu et al., 2024), synthetic series drawn from Gaussian processes and a small share of synthetic chaotic systems (Gilpin, 2021), as listed in the TiRex-2 paper (NX-AI, 2026). Its multivariate examples are not taken from real data but built by combining univariate series. We searched the 174 subsets of LOTSA, the datasets of Chronos and the pretraining part of GIFT-Eval for SMD and for the related anomaly-detection benchmarks PSM, MSL and SMAP, and found none of them.
+TiRex-2 is pretrained on the training collection of Chronos (Ansari et al., 2024), the LOTSA archive (Woo et al., 2024), the pretraining part of GIFT-Eval (Aksu et al., 2024), synthetic series drawn from Gaussian processes and a small share of synthetic chaotic systems (Gilpin, 2021), as listed in the TiRex-2 paper (NX-AI, 2026). Its multivariate examples are not taken from real data but built by combining univariate series. None of these sources contains SMD or the related anomaly-detection benchmarks PSM, MSL and SMAP.
 
 TiRex-2 may still have seen server metrics of other companies. LOTSA and the pretraining part of GIFT-Eval contain three cloud datasets: Azure virtual machine traces from 2017, Borg cluster data from 2011 and the Alibaba cluster trace from 2018. The paper marks the Azure and Borg data as used for one of its checkpoints, and it does not say exactly which data the default checkpoint we used was trained on. So TiRex-2 did not see SMD, but server metrics are probably not completely new to it.
 
-Toto 2.0 is described in its technical report (Khwaja et al., 2026). Its base models are pretrained on two sources only: internal observability metrics of Datadog, 42.5% of the data, and synthetic series, 57.5%. The report states that Toto 2.0 sees no public forecasting data during pretraining. Public datasets, among them the pretraining part of GIFT-Eval and the Chronos collection, are used only to fine-tune a separate 2.5B checkpoint, which we did not use. The model page lists the 313M checkpoint we used among the five base checkpoints. SMD, PSM, MSL and SMAP are not mentioned in the report. So Toto 2.0 did not see SMD either. It did, however, see far more server metrics than TiRex-2: almost half of its pretraining data are observability metrics, sampled every 10 seconds, every minute and every 5 minutes or more. Even so, it did not do better than TiRex-2 on SMD, so pretraining on this kind of data did not give it an advantage here. The report says that public data was excluded for the base models in general and does not name the 313M checkpoint separately.
+Toto 2.0 is described in its technical report (Khwaja et al., 2026). Its base models are pretrained on two sources only: internal observability metrics of Datadog, 42.5% of the data, and synthetic series, 57.5%. The report states that Toto 2.0 sees no public forecasting data during pretraining. Public datasets, among them the pretraining part of GIFT-Eval and the Chronos collection, are used only to fine-tune a separate 2.5B checkpoint, which we did not use. The report states this for the base models in general and does not name the 313M checkpoint we used separately. So Toto 2.0 did not see SMD either. It did, however, see far more server metrics than TiRex-2, almost half of its pretraining data. Even so, it did not do better than TiRex-2 on SMD, so pretraining on this kind of data did not give it an advantage here.
 
 ## Comparison with earlier work
 
