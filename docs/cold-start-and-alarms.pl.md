@@ -144,4 +144,9 @@ Toto 2.0 jest opisane w raporcie technicznym (Khwaja i in., 2026). Jego modele b
 
 ## Wnioski
 
-…
+1. Na SMD LSTM i GRU działają jak odległość od normy. Bez żadnego trenowania osiągają 0,445, po trenowaniu 0,448, a ich wyniki ściśle podążają za odległością od normy, z korelacją 0,993 dla LSTM i 0,990 dla GRU. Ich przewaga nad wstępnie wytrenowanymi modelami bierze się z porównywania każdej minuty z poziomem części treningowej, a nie z tego, czego uczą się sieci.
+2. Nowemu serwerowi bardziej niż danych do trenowania potrzebna jest wiedza o zwykłym poziomie i rozrzucie jego metryk. Gdy skalowanie też pochodzi z pierwszych minut, LSTM i GRU są na równi z TiRex-2 po 250 i 500 minutach i wychodzą na prowadzenie po 1 000 do 2 000 minut, czyli po 17 do 33 godzinach. Gdy skalowanie pochodzi z całej części treningowej, wystarcza 250 minut trenowania albo nawet żadne.
+3. Metody dzielą się na dwie grupy. LSTM, GRU i odległość od normy porównują minutę z częścią treningową. Lepiej oddzielają długie anomalie, ale reagują na powolny dryf serwera i są w alarmie przez około 40% czasu. TiRex-2, Toto 2.0 i Last-3 porównują minutę z minutami tuż przed nią. Lepiej oddzielają krótkie anomalie i są w alarmie przez około 5% czasu, ale przy długim przejściu na nowy poziom mogą po kilku minutach przestać reagować, jak na serwerze 065.
+4. Przy progu ustalonym bez etykiet na końcu części treningowej każda metoda albo daje dziesiątki fałszywych zdarzeń alarmowych na dobę, albo pozostaje w alarmie przez dużą część czasu. Wariancja w oknie daje najmniej fałszywych zdarzeń, 3,6 na dobę, ale jest w alarmie przez jedną czwartą czasu.
+5. Prognoza na jedną minutę pogorszyła oba wstępnie wytrenowane modele, TiRex-2 z 0,360 do 0,318, a Toto 2.0 z 0,352 do 0,310. Ich dystans do LSTM i GRU nie wynika z dłuższej prognozy.
+6. Żaden z wstępnie wytrenowanych modeli nie widział SMD podczas wstępnego trenowania, więc ich wyniki nie są przez to zawyżone. Toto 2.0 widziało znacznie więcej metryk serwerowych niż TiRex-2, a mimo to pozostało nieco poniżej niego, zarówno w głównym porównaniu, jak i przy każdej długości historii.

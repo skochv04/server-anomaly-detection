@@ -83,7 +83,7 @@ Consultation 4 (11.12.2026): cold start, alarms and analysis.
 - [x] Toto 2.0 with a 1-minute horizon on Ares → [`results/toto_h1.csv`](results/toto_h1.csv)
 - [x] Check whether SMD was in the pretraining data of TiRex-2 → [`docs/cold-start-and-alarms.md`](docs/cold-start-and-alarms.md)
 - [x] The same check for Toto 2.0
-- [ ] Description of these runs → [`docs/cold-start-and-alarms.md`](docs/cold-start-and-alarms.md)
+- [x] Description of these runs → [`docs/cold-start-and-alarms.md`](docs/cold-start-and-alarms.md)
 
 ## Setup
 

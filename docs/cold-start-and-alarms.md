@@ -144,4 +144,9 @@ Toto 2.0 is described in its technical report (Khwaja et al., 2026). Its base mo
 
 ## Conclusions
 
-…
+1. On SMD, LSTM and GRU work like the distance from normal. Without any training they reach 0.445, after training 0.448, and their results follow the distance from normal closely, with a correlation of 0.993 for LSTM and 0.990 for GRU. Their lead over the pretrained models comes from comparing every minute with the level of the training part, not from what the networks learn.
+2. A new server needs to know the usual level and spread of its metrics more than it needs data for training. When the scaling also comes from the first minutes, LSTM and GRU are level with TiRex-2 after 250 and 500 minutes and get ahead after 1,000 to 2,000 minutes, between 17 and 33 hours. When the scaling comes from the full training part, 250 minutes of training, or none at all, is enough.
+3. The methods fall into two groups. LSTM, GRU and the distance from normal compare a minute with the training part. They separate long anomalies better, but react to a slow drift of the server and are in alarm about 40% of the time. TiRex-2, Toto 2.0 and Last-3 compare a minute with the minutes just before it. They separate short anomalies better and are in alarm about 5% of the time, but on a long shift to a new level they may stop reacting after a few minutes, as on server 065.
+4. With a threshold set without labels from the end of the training part, every method either raises tens of false alarm events per day or stays in alarm for a large part of the time. The moving-window variance raises the fewest false alarm events, 3.6 per day, but is in alarm a quarter of the time.
+5. A one-minute forecast made both pretrained models worse, TiRex-2 from 0.360 to 0.318 and Toto 2.0 from 0.352 to 0.310. Their gap to LSTM and GRU does not come from the longer forecast.
+6. Neither pretrained model saw SMD during pretraining, so their results are not inflated by it. Toto 2.0 saw far more server metrics than TiRex-2 and still stayed slightly below it, in the main comparison and at every length of history.
