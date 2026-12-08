@@ -46,8 +46,8 @@ server metrics → model forecast → forecast error → anomaly score → thres
 | **23.10** | Novelty search: TiRex / Toto + anomaly detection (results). Research questions and plan | Plan and research questions |
 | **06.11** | Install TSB-AD, run Isolation Forest, Last-3 and window variance on **one** server | First results on one server |
 | **27.11** | TiRex-2, Toto 2.0, LSTM, GRU and the simple baselines on **all 22** servers. TiRex-2 and Toto run on PLGrid Ares | First comparison table: quality and time |
-| **11.12** | Cold start: retrain LSTM/GRU on only the first 250 / 500 / 1,000 / 2,000 minutes of each server and on the full history, test each on the same test part, and compare with the methods that need no training (TiRex-2, Toto, window variance). Threshold: set from the train-part scores of each model, then count on test how many anomalies are found, how many alarms are false and what share of alarms is correct (adjacent alarms = one event). Uses the saved scores, no new runs | Cold-start plot: quality vs. minutes of history, with the crossover point. Table of found anomalies and false alarms per model |
-| **08.01** | Per-server analysis: plot metrics, anomalies and scores on servers where TiRex-2 won (071, 064, 077) and lost (065, 066, 074), check whether the pretrained models adapt to long anomalies and which methods catch short vs. long ones. Same horizon: rerun TiRex-2 and Toto with a 1-minute forecast on Ares, as LSTM/GRU. Cost table: training time, inference time, memory. Check from the model documentation whether SMD was in the pretraining data of TiRex-2 and Toto | Final report with all results |
+| **11.12** | Cold start: retrain LSTM/GRU on only the first 250 / 500 / 1,000 / 2,000 minutes of each server and on the full history, test each on the same test part, and compare with the methods that need no training (TiRex-2, Toto, window variance). Threshold: set from the train-part scores of each model, then count on test how many anomalies are found, how many alarms are false and what share of alarms is correct (adjacent alarms = one event). Short vs. long anomalies, and whether the pretrained models get used to long ones. Two servers up close: one where TiRex-2 won (071) and one where it lost (065). Same horizon: rerun TiRex-2 and Toto with a 1-minute forecast on Ares, as LSTM/GRU. Check from the model documentation whether SMD was in the pretraining data of TiRex-2 and Toto | Cold-start plot: quality vs. minutes of history, with the crossover point. Table of found anomalies and false alarms per model. Final report with all results |
+| **08.01** | Presentation of the project | Presentation |
 
 ## Status
 
@@ -68,7 +68,7 @@ Consultation 3 (27.11.2026): all 22 servers.
 - [x] GRU → [`results/local.csv`](results/local.csv)
 - [x] Toto 2.0 zero-shot on Ares → [`results/toto.csv`](results/toto.csv)
 - [x] Comparison table and figures of all methods → [`docs/all-servers.md`](docs/all-servers.md)
-- [ ] Agree with the supervisor how to define the amounts of history for the cold start (train parts are only 500–7,180 points long)
+- [x] Amounts of history for the cold start: given in minutes (250 / 500 / 1,000 / 2,000 and the full training part), because the training parts are only 500–7,180 minutes long
 
 Consultation 4 (11.12.2026): cold start, alarms and analysis.
 
@@ -84,6 +84,10 @@ Consultation 4 (11.12.2026): cold start, alarms and analysis.
 - [x] Check whether SMD was in the pretraining data of TiRex-2 → [`docs/cold-start-and-alarms.md`](docs/cold-start-and-alarms.md)
 - [x] The same check for Toto 2.0
 - [x] Description of these runs → [`docs/cold-start-and-alarms.md`](docs/cold-start-and-alarms.md)
+
+Consultation 5 (08.01.2027): presentation.
+
+- [ ] Presentation
 
 ## Setup
 
