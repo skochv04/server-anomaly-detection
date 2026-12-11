@@ -96,9 +96,7 @@ Both models became worse, not better, and improved on only one or two servers. A
 
 ## Was SMD in the pretraining data?
 
-If a pretrained model had seen SMD, its results on SMD would be too optimistic. TiRex-2 is pretrained on the Chronos collection (Ansari et al., 2024), the LOTSA archive (Woo et al., 2024), the pretraining part of GIFT-Eval (Aksu et al., 2024) and synthetic series, as listed in the TiRex-2 paper (NX-AI, 2026). None of these contains SMD or the related benchmarks PSM, MSL and SMAP. They do contain three cloud datasets from Azure, Borg and Alibaba, so server metrics are probably not completely new to TiRex-2.
-
-Toto 2.0 is pretrained only on internal observability metrics of Datadog and on synthetic series, with no public data (Khwaja et al., 2026). The report states this for the base models in general and does not name the 313M checkpoint we used separately. So Toto 2.0 did not see SMD either, but almost half of its pretraining data are server metrics. Even so, it did not do better than TiRex-2 on SMD, so this kind of pretraining did not give it an advantage here.
+If a pretrained model had seen SMD, its results here would be too optimistic. As far as the papers describe, neither model saw it. TiRex-2 is pretrained on public forecasting collections (Chronos, LOTSA, GIFT-Eval) and synthetic series (NX-AI, 2026). They contain no SMD, but a few cloud datasets, so server metrics are not completely new to it. Toto 2.0 is pretrained only on internal Datadog metrics and synthetic series (Khwaja et al., 2026). Almost half of its data are server metrics, yet it did not do better than TiRex-2 on SMD.
 
 ## Comparison with earlier work
 

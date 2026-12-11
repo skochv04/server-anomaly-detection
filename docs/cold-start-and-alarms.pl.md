@@ -96,9 +96,7 @@ Oba modele wypadły gorzej, a nie lepiej, i poprawiły się tylko na jednym lub 
 
 ## Czy SMD było w danych do wstępnego trenowania?
 
-Gdyby wstępnie wytrenowany model widział SMD, jego wyniki na SMD byłyby zbyt optymistyczne. TiRex-2 jest wstępnie trenowany na kolekcji Chronos (Ansari i in., 2024), archiwum LOTSA (Woo i in., 2024), części GIFT-Eval do wstępnego trenowania (Aksu i in., 2024) i szeregach syntetycznych, zgodnie z listą w artykule o TiRex-2 (NX-AI, 2026). Żadne z tych źródeł nie zawiera SMD ani pokrewnych benchmarków PSM, MSL i SMAP. Zawierają za to trzy zbiory z chmury, Azure, Borg i Alibaba, więc metryki serwerów prawdopodobnie nie są dla TiRex-2 całkiem nowe.
-
-Toto 2.0 jest wstępnie trenowane tylko na wewnętrznych metrykach obserwowalności firmy Datadog i szeregach syntetycznych, bez danych publicznych (Khwaja i in., 2026). Raport mówi to o modelach bazowych ogólnie i nie wymienia osobno użytego przez nas modelu 313M. Toto 2.0 także więc nie widziało SMD, ale prawie połowę jego danych do wstępnego trenowania stanowią metryki serwerów. Mimo to nie radzi sobie na SMD lepiej niż TiRex-2, więc takie wstępne trenowanie nie dało mu tu przewagi.
+Gdyby wstępnie wytrenowany model widział SMD, jego wyniki byłyby tu zbyt optymistyczne. Według opisów w publikacjach żaden z nich go nie widział. TiRex-2 jest wstępnie trenowany na publicznych zbiorach do prognozowania (Chronos, LOTSA, GIFT-Eval) i na szeregach syntetycznych (NX-AI, 2026). Nie ma w nich SMD, ale jest kilka zbiorów z chmury, więc metryki serwerów nie są dla niego całkiem nowe. Toto 2.0 jest wstępnie trenowany tylko na wewnętrznych metrykach Datadog i na szeregach syntetycznych (Khwaja et al., 2026). Prawie połowa jego danych to metryki serwerów, a mimo to na SMD nie wypadł lepiej niż TiRex-2.
 
 ## Porównanie z wcześniejszymi pracami
 
